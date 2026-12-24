@@ -916,8 +916,8 @@ p {
 }
 .footer-grid {
   display: grid;
-  grid-template-columns: 1.4fr 1fr 1fr 1fr;
-  gap: 40px;
+  grid-template-columns: 1.5fr 1fr 1.1fr 1fr 0.9fr;
+  gap: 36px;
   padding-bottom: 48px;
 }
 .footer-brand .brand-name {
@@ -2138,5 +2138,92 @@ body.is-ready .hero-meta {
   .khshagnor-split {
     grid-template-columns: 1fr;
     gap: 18px;
+  }
+}
+
+/* =========================================================
+   YouTube channel — footer follow link + homepage section
+   ========================================================= */
+.footer-social .social-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: rgba(250, 247, 241, 0.72);
+}
+.footer-social .social-link svg {
+  flex-shrink: 0;
+  color: var(--gold);
+  transition: color 0.3s var(--ease), transform 0.3s var(--ease);
+}
+.footer-social .social-link:hover {
+  color: var(--gold-2);
+}
+.footer-social .social-link:hover svg {
+  color: var(--gold-2);
+  transform: scale(1.12);
+}
+
+.yt-section {
+  position: relative;
+}
+.yt-section::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(55% 45% at 50% 0%, rgba(107, 63, 160, 0.16), transparent 70%);
+  pointer-events: none;
+}
+.yt-lede {
+  color: var(--muted);
+  max-width: 62ch;
+  margin: 0 auto;
+}
+.yt-card {
+  margin-top: 34px;
+  display: flex;
+  justify-content: center;
+}
+.yt-card-body {
+  width: min(680px, 100%);
+  padding: 34px 36px 38px;
+  border: 1px solid var(--line);
+  border-top: 2px solid var(--purple);
+  border-radius: 16px;
+  background: linear-gradient(180deg, rgba(106, 63, 160, 0.14), rgba(106, 63, 160, 0.03));
+  text-align: center;
+}
+.yt-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  padding: 7px 15px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  font-family: var(--sans);
+  font-size: 0.7rem;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: var(--gold-2);
+}
+.yt-badge svg {
+  color: var(--gold);
+  flex-shrink: 0;
+}
+.yt-handle {
+  font-family: var(--serif);
+  font-size: clamp(1.8rem, 3.4vw, 2.5rem);
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  color: var(--white);
+  margin: 18px 0 12px;
+}
+.yt-card-body p {
+  color: var(--muted);
+  max-width: 52ch;
+  margin: 0 auto 26px;
+}
+@media (max-width: 720px) {
+  .yt-card-body {
+    padding: 26px 20px 30px;
   }
 }
