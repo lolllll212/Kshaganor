@@ -127,41 +127,76 @@
   }
 
   const counters = document.querySelectorAll("[data-count]");
-  if ("IntersectionObserver" in window && counters.length) {
-    const cio = new IntersectionObserver(
-      function (entries) {
-        entries.forEach(function (entry) {
-          if (!entry.isIntersecting) return;
-          animateCount(entry.target);
-          cio.unobserve(entry.target);
-        });
-      },
-      { threshold: 0.45 }
-    );
-    counters.forEach(function (el) {
-      cio.observe(el);
-    });
-  }
 
-  function animateCount(el) {
+  function formatCount(el, value) {
     const target = parseFloat(el.getAttribute("data-count") || "0");
     const suffix = el.getAttribute("data-suffix") || "";
     const prefix = el.getAttribute("data-prefix") || "";
     const decimals = (String(target).split(".")[1] || "").length;
+    return (
+      prefix +
+      (decimals ? value.toFixed(decimals) : Math.round(value).toLocaleString("en-IN")) +
+      suffix
+    );
+  }
+
+  // Never leave a counter stuck on a partial/zero value: write the real figure.
+  function settleCount(el) {
+    const target = parseFloat(el.getAttribute("data-count") || "0");
+    if (!isNaN(target)) el.textContent = formatCount(el, target);
+  }
+
+  function animateCount(el) {
+    if (el.dataset.counted === "1") return;
+    el.dataset.counted = "1";
+    const target = parseFloat(el.getAttribute("data-count") || "0");
+    if (isNaN(target)) return;
+    // Respect reduced motion: show the final number straight away.
+    if (reduced) {
+      settleCount(el);
+      return;
+    }
     const duration = 1500;
     const t0 = performance.now();
 
     function frame(now) {
       const p = Math.min(1, (now - t0) / duration);
       const eased = 1 - Math.pow(1 - p, 3);
-      const value = target * eased;
-      el.textContent =
-        prefix +
-        (decimals ? value.toFixed(decimals) : Math.round(value).toLocaleString("en-IN")) +
-        suffix;
+      el.textContent = formatCount(el, target * eased);
       if (p < 1) requestAnimationFrame(frame);
+      else settleCount(el);
     }
     requestAnimationFrame(frame);
+  }
+
+  if (counters.length) {
+    if ("IntersectionObserver" in window && !reduced) {
+      const cio = new IntersectionObserver(
+        function (entries) {
+          entries.forEach(function (entry) {
+            if (!entry.isIntersecting) return;
+            animateCount(entry.target);
+            cio.unobserve(entry.target);
+          });
+        },
+        // Low threshold: a small stat block may never reach 45% visibility.
+        { threshold: 0.15, rootMargin: "0px 0px -5% 0px" }
+      );
+      counters.forEach(function (el) {
+        cio.observe(el);
+      });
+      // Failsafe: if the observer never fires, show the real numbers anyway.
+      setTimeout(function () {
+        counters.forEach(function (el) {
+          if (el.dataset.counted !== "1") {
+            cio.unobserve(el);
+            settleCount(el);
+          }
+        });
+      }, 4000);
+    } else {
+      counters.forEach(settleCount);
+    }
   }
 
   const form = document.getElementById("enquiry-form");
