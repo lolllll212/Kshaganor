@@ -32,9 +32,22 @@
     }, wait);
   }
 
-  if (document.readyState === "complete") hideLoader();
-  else window.addEventListener("load", hideLoader);
-  setTimeout(hideLoader, 2800);
+  // Hide as soon as the DOM is ready rather than waiting on window "load",
+  // which the external AdSense script can delay indefinitely.
+  if (document.readyState === "complete" || document.readyState === "interactive") {
+    hideLoader();
+  } else {
+    document.addEventListener("DOMContentLoaded", hideLoader);
+    window.addEventListener("load", hideLoader);
+  }
+  // Hard failsafe: never let the overlay trap the page.
+  setTimeout(hideLoader, 1600);
+  setTimeout(function () {
+    if (preloader && !preloader.hasAttribute("hidden")) {
+      preloader.classList.add("is-done");
+      preloader.setAttribute("hidden", "");
+    }
+  }, 4000);
 
   function setProgress() {
     const doc = document.documentElement;

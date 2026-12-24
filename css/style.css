@@ -123,9 +123,22 @@ p {
   opacity: 0;
   visibility: hidden;
 }
+/* Failsafe: if JavaScript never runs, the preloader still removes itself. */
+.preloader {
+  animation: preloaderFailsafe 0.5s var(--ease) 3.2s forwards;
+}
+@keyframes preloaderFailsafe {
+  to {
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+  }
+}
 .preloader-mark {
-  width: 56px;
-  height: 56px;
+  width: 72px;
+  height: 72px;
+  object-fit: contain;
+  border-radius: 12px;
   color: var(--gold);
   animation: pulse 1.4s var(--ease) infinite;
 }
@@ -1534,11 +1547,11 @@ body.is-leaving .curtain {
 }
 .preloader-inner b {
   font-family: var(--serif);
-  letter-spacing: 0.42em;
-  text-transform: uppercase;
+  letter-spacing: 0.24em;
   font-weight: 500;
-  font-size: 0.78rem;
+  font-size: 0.92rem;
   color: var(--gold-2);
+  text-transform: none;
 }
 .preloader-bar {
   display: block;
